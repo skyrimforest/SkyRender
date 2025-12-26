@@ -1,54 +1,51 @@
 <template>
   <div class="control-panel-container">
-    <!-- 标题 -->
     <div class="panel-header">
       <h2>⚙️ 控制面板</h2>
     </div>
 
-    <!-- 播放控制 -->
     <div class="control-section">
       <h3>播放控制</h3>
       <button 
         class="play-btn" 
-        :class="{ playing: isPlaying }"
-        @click="togglePlayPause"
+        :class="{ playing: store.isPlaying }"
+        @click="store.togglePlay"
       >
-        {{ isPlaying ? '⏸ 暂停' : '▶ 播放' }}
+        {{ store.isPlaying ? '⏸ 暂停' : '▶ 播放' }}
       </button>
-      <button class="reset-btn" @click="resetPlayback">
+      <button class="reset-btn" @click="store.reset">
         ↻ 重置
       </button>
     </div>
 
-    <!-- 时间轴 -->
     <div class="control-section">
       <h3>时间轴</h3>
       <div class="timeline-info-top">
         <span class="label">当前步数</span>
-        <span class="value">{{ currentIndex + 1 }} / {{ totalSteps }}</span>
+        <span class="value">{{ store.currentIndex + 1 }} / {{ store.totalSteps }}</span>
       </div>
       <div class="slider-container">
         <input
-          :value="currentIndex"
-          @input="(e) => $emit('update:currentIndex', parseInt(e.target.value))"
+          :value="store.currentIndex"
+          @input="(e) => store.setIndex(e.target.value)"
           type="range"
           :min="0"
-          :max="totalSteps - 1"
+          :max="store.totalSteps > 0 ? store.totalSteps - 1 : 0"
           class="timeline-slider"
+          :disabled="store.totalSteps === 0"
         />
       </div>
       <div class="timeline-progress">
-        <span>{{ Math.round((currentIndex / (totalSteps - 1)) * 100) }}%</span>
+        <span>{{ progressPercentage }}%</span>
       </div>
     </div>
 
-    <!-- 实时信息 -->
     <div class="control-section">
       <h3>📊 实时状态</h3>
       
       <div class="info-item">
         <span class="label">时间步:</span>
-        <span class="value highlight">{{ currentState.env_timeline }}</span>
+        <span class="value highlight">{{ store.currentState?.env_timeline || '-' }}</span>
       </div>
 
       <div class="info-item">
@@ -74,7 +71,6 @@
       </div>
     </div>
 
-    <!-- 动画状态 -->
     <div class="control-section">
       <h3>🎬 动画配置</h3>
       
@@ -98,7 +94,6 @@
       </div>
     </div>
 
-    <!-- 页脚 -->
     <div class="panel-footer">
       <p>Factory Visualization System</p>
       <p class="version">v1.0.0</p>
@@ -107,71 +102,60 @@
 </template>
 
 <script setup>
-import { defineProps, computed } from 'vue';
+import { computed } from 'vue';
+import { useFactoryStore } from '@/stores/factoryStore'; // 假设你的 store 路径在这里
 
-const props = defineProps({
-  currentIndex: {
-    type: Number,
-    required: true
-  },
-  totalSteps: {
-    type: Number,
-    required: true
-  },
-  currentState: {
-    type: Object,
-    required: true
-  },
-  isPlaying: {
-    type: Boolean,
-    required: true
-  }
-});
+// 1. 初始化 Store
+const store = useFactoryStore();
 
-const emit = defineEmits(['update:currentIndex', 'toggle-play', 'reset']);
-
+// 2. 将原本基于 props 的计算属性改为基于 store.currentState
 const activeAGVCount = computed(() => {
-  const { grid_state } = props.currentState;
+  const { grid_state } = store.currentState;
   if (!grid_state) return 0;
   const { is_active = [] } = grid_state;
   return Array.isArray(is_active) ? is_active.filter(Boolean).length : 0;
 });
 
 const totalAGVCount = computed(() => {
-  const { grid_state } = props.currentState;
+  const { grid_state } = store.currentState;
   return grid_state?.positions_xy?.length || 0;
 });
 
 const workingMachineCount = computed(() => {
-  const machines = props.currentState?.machines || [];
-  return machines.filter(m => m.status === 'WORKING').length;
+  const machines = store.currentState?.machines || [];
+  // 兼容 machines 可能是对象或数组的情况
+  const list = Array.isArray(machines) ? machines : Object.values(machines);
+  return list.filter(m => m.status === 'WORKING').length;
 });
 
 const brokenMachineCount = computed(() => {
-  const machines = props.currentState?.machines || [];
-  return machines.filter(m => m.status === 'BROKEN').length;
+  const machines = store.currentState?.machines || [];
+  const list = Array.isArray(machines) ? machines : Object.values(machines);
+  return list.filter(m => m.status === 'BROKEN').length;
 });
 
 const activeTransferCount = computed(() => {
-  return props.currentState?.active_transfers?.length || 0;
+  return store.currentState?.active_transfers?.length || 0;
 });
 
-const isAnimating = computed(() => props.isPlaying);
+// UI 辅助计算属性
+const progressPercentage = computed(() => {
+  if (store.totalSteps <= 1) return 0;
+  return Math.round((store.currentIndex / (store.totalSteps - 1)) * 100);
+});
+
+const isAnimating = computed(() => store.isPlaying);
 
 const animationMode = computed(() => 
-  props.isPlaying ? '游戏循环 + Lerp' : '等待中'
+  store.isPlaying ? '游戏循环 + Lerp' : '等待中'
 );
 
-function togglePlayPause() {
-  emit('toggle-play');
-}
-
-function resetPlayback() {
-  emit('reset');
-}
+// 注意：所有的 togglePlay, reset, setIndex 方法现在都直接在模板里调用 store.xxx 了
+// 这里不需要再定义 function 转发 emit
 </script>
 
 <style scoped>
+/* 样式保持完全不变，直接复用你之前的 CSS */
 .control-panel-container {
   display: flex;
   flex-direction: column;

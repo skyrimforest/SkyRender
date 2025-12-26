@@ -5,10 +5,10 @@ import FactoryPlayerSSE from './components/FactoryPlayerSSE.vue'
 
 <template>
   <div class="app-container">
-    <header class="app-header">
+    <!-- <header class="app-header">
       <h1>🏭 工厂可视化系统 - 实时动画</h1>
       <p class="subtitle">使用 Game Loop + Lerp 插值的平滑动画与 SSE 实时通信</p>
-    </header>
+    </header> -->
 
     <main class="app-main">
       <FactoryPlayerSSE />
