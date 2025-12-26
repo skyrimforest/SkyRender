@@ -29,7 +29,8 @@
       </div>
       <div class="slider-container">
         <input
-          v-model.number="currentIndex"
+          :value="currentIndex"
+          @input="(e) => $emit('update:currentIndex', parseInt(e.target.value))"
           type="range"
           :min="0"
           :max="totalSteps - 1"
@@ -182,7 +183,7 @@ function resetPlayback() {
 }
 
 .panel-header {
-  padding: 20px;
+  padding: 12px 15px;
   border-bottom: 2px solid #667eea;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
@@ -192,32 +193,32 @@ function resetPlayback() {
 
 .panel-header h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
 }
 
 .control-section {
-  padding: 16px;
+  padding: 12px 13px;
   border-bottom: 1px solid #e8e8e8;
   flex-shrink: 0;
 }
 
 .control-section h3 {
-  margin: 0 0 12px 0;
-  font-size: 13px;
+  margin: 0 0 8px 0;
+  font-size: 12px;
   font-weight: 600;
   color: #333;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 /* 按钮样式 */
 .play-btn,
 .reset-btn {
   width: 100%;
-  padding: 10px;
-  margin-bottom: 8px;
-  font-size: 13px;
+  padding: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
   font-weight: bold;
   border: none;
   border-radius: 4px;
@@ -257,8 +258,8 @@ function resetPlayback() {
 .timeline-info-top {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 12px;
+  margin-bottom: 6px;
+  font-size: 11px;
 }
 
 .timeline-info-top .label {
@@ -272,7 +273,7 @@ function resetPlayback() {
 }
 
 .slider-container {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .timeline-slider {
@@ -318,9 +319,9 @@ function resetPlayback() {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
+  padding: 5px 0;
   border-bottom: 1px solid #f0f0f0;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .info-item:last-child {

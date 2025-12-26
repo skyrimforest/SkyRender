@@ -34,37 +34,58 @@ const historyData = ref(generateHistoryData())
 function generateHistoryData() {
   const history = []
   const numSteps = 50
-  const numMachines = 5
   const numAGVs = 3
   
-  for (let step = 0; step < numSteps; step++) {
-    // 生成机器数据
-    const machines = []
-    const machineLocations = [
-      [3, 2], [6, 3], [4, 5], [8, 4], [10, 2]
-    ]
-    const machineTypes = ['ASSEMBLY', 'TESTING', 'WELDING', 'PAINTING', 'STORAGE']
-    const statuses = ['IDLE', 'WORKING', 'BROKEN', 'MAINTENANCE']
-    
-    for (let i = 0; i < numMachines; i++) {
-      const statusIndex = (step + i) % statuses.length
-      machines.push({
-        id: `M${i + 1}`,
-        type: machineTypes[i],
-        status: statuses[statusIndex],
-        location: machineLocations[i],
-        name: `${machineTypes[i]}-${i + 1}`
-      })
+  // 导入新的拓扑配置 (zones, machines with size, waypoints)
+  const topoConfig = {
+    zones: [
+      {
+        id: "zone_pickup",
+        name: "左侧隔离/取货区",
+        area: { x: 1, y: 2, w: 3, h: 10 },
+        type: "restricted",
+        color: "rgba(238, 238, 238, 0.5)"
+      }
+    ],
+    machines: [
+      {
+        id: "TABLE_1",
+        name: "作业台 01",
+        location: [8, 5],
+        size: [2, 6]
+      },
+      {
+        id: "TABLE_2",
+        name: "作业台 02",
+        location: [14, 5],
+        size: [2, 6]
+      }
+    ],
+    waypoints: {
+      "T1_HEAD": { location: [8, 4], type: "dock", name: "T1-顶" },
+      "T1_SIDE_U": { location: [7, 6], type: "dock", name: "T1-左上" },
+      "T1_SIDE_L": { location: [7, 9], type: "dock", name: "T1-左下" },
+      "T2_HEAD": { location: [14, 4], type: "dock", name: "T2-顶" },
+      "T2_SIDE_U": { location: [13, 6], type: "dock", name: "T2-左上" },
+      "T2_SIDE_L": { location: [13, 9], type: "dock", name: "T2-左下" }
     }
+  }
+  
+  for (let step = 0; step < numSteps; step++) {
+    // 使用新的拓扑配置生成机器状态
+    const machines = topoConfig.machines.map((m, i) => ({
+      ...m,
+      status: (['IDLE', 'WORKING', 'BROKEN', 'MAINTENANCE'][step % 4 + i] % 4)
+    }))
     
-    // 生成 AGV 位置
+    // 生成 AGV 位置（在产线周围移动）
     const positions_xy = []
     for (let i = 0; i < numAGVs; i++) {
-      const baseX = 2 + i * 3
-      const noise = Math.sin(step / 10 + i) * 2
+      const baseX = 5 + i * 4
+      const noise = Math.sin(step / 10 + i) * 1.5
       positions_xy.push([
-        Math.max(0, Math.min(12, baseX + noise)),
-        Math.max(0, Math.min(12, 2 + Math.cos(step / 8 + i) * 3))
+        Math.max(1, Math.min(18, baseX + noise)),
+        Math.max(2, Math.min(12, 5 + Math.cos(step / 8 + i) * 2.5))
       ])
     }
     
@@ -74,34 +95,25 @@ function generateHistoryData() {
       step % 40 < 30
     ]
     
-    const finishes_xy = [[10, 10], [12, 8]]
-    
+    // 模拟任务转移 (在停靠点之间)
     const active_transfers = []
-    if (step % 5 < 3) {
-      const fromIndex = Math.floor(step / 5) % numMachines
-      const toIndex = (fromIndex + 1) % numMachines
+    if (step % 8 < 4) {
+      const fromWaypoint = Object.values(topoConfig.waypoints)[step % 6]
+      const toWaypoint = Object.values(topoConfig.waypoints)[(step + 3) % 6]
       active_transfers.push({
-        from_loc: machineLocations[fromIndex],
-        to_loc: machineLocations[toIndex]
+        from_loc: fromWaypoint.location,
+        to_loc: toWaypoint.location
       })
-      
-      if (step % 7 < 4) {
-        const fromIndex2 = (fromIndex + 2) % numMachines
-        const toIndex2 = (fromIndex2 + 2) % numMachines
-        active_transfers.push({
-          from_loc: machineLocations[fromIndex2],
-          to_loc: machineLocations[toIndex2]
-        })
-      }
     }
     
     history.push({
+      zones: topoConfig.zones,
+      machines,
+      waypoints: topoConfig.waypoints,
       grid_state: {
         positions_xy,
-        finishes_xy,
         is_active
       },
-      machines,
       active_transfers,
       env_timeline: step
     })
@@ -178,19 +190,18 @@ function resetPlayback() {
 .visualization-section {
   flex: 1;
   display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
   padding: 12px;
   gap: 12px;
 }
 
-/* 右侧可视化区域 */
-.visualization-section {
+.visualization-section > * {
   flex: 1;
-  display: flex;
+  width: 100%;
   height: 100%;
-  overflow: hidden;
-  padding: 12px;
-  gap: 12px;
+  min-width: 0;
+  min-height: 0;
 }
 </style>

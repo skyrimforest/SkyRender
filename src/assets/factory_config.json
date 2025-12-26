@@ -1,0 +1,78 @@
+{
+  "map_info": {
+    "grid_width": 20,
+    "grid_height": 14
+  },
+  "zones": [
+    {
+      "id": "zone_pickup",
+      "name": "左侧隔离/取货区",
+      "area": {
+        "x": 1,
+        "y": 2,
+        "w": 3,
+        "h": 10
+      },
+      "type": "restricted",
+      "color": "rgba(238, 238, 238, 0.5)"
+    }
+  ],
+  "machines": [
+    {
+      "id": "TABLE_1",
+      "name": "作业台 01",
+      "status": "WORKING",
+      "location": [8, 5],
+      "size": [2, 6]
+    },
+    {
+      "id": "TABLE_2",
+      "name": "作业台 02",
+      "status": "IDLE",
+      "location": [14, 5],
+      "size": [2, 6]
+    }
+  ],
+  "waypoints": {
+    "T1_HEAD": {
+      "location": [8, 4],
+      "type": "dock",
+      "name": "T1-顶"
+    },
+    "T1_SIDE_U": {
+      "location": [7, 6],
+      "type": "dock",
+      "name": "T1-左上"
+    },
+    "T1_SIDE_L": {
+      "location": [7, 9],
+      "type": "dock",
+      "name": "T1-左下"
+    },
+    "T2_HEAD": {
+      "location": [14, 4],
+      "type": "dock",
+      "name": "T2-顶"
+    },
+    "T2_SIDE_U": {
+      "location": [13, 6],
+      "type": "dock",
+      "name": "T2-左上"
+    },
+    "T2_SIDE_L": {
+      "location": [13, 9],
+      "type": "dock",
+      "name": "T2-左下"
+    }
+  },
+  "grid_state": {
+    "positions_xy": [
+      [2, 3],
+      [4, 8],
+      [10, 7]
+    ],
+    "is_active": [true, true, false]
+  },
+  "active_transfers": [],
+  "env_timeline": 0
+}

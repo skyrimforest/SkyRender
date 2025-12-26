@@ -30,7 +30,7 @@ import FactoryPlayerSSE from './components/FactoryPlayerSSE.vue'
 .app-container {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  width: 100vw;
   height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
